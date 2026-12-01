@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
  <!ENTITY name "scriptlogs">
  <!ENTITY author "jo-sobo">
- <!ENTITY version "2026.12.01a-dev">
- <!ENTITY package "scriptlogs-2026.12.01a_dev-noarch-1">
+ <!ENTITY version "2026.12.01b-dev">
+ <!ENTITY package "scriptlogs-2026.12.01b_dev-noarch-1">
  <!ENTITY branch "dev">
  <!ENTITY displayName "ScriptLogs">
  <!ENTITY gitURL "https://github.com/jo-sobo/scriptlogs-unraid-plugin">
@@ -15,7 +15,7 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&selfURL;" min="6.9.0" support="&supportURL;">
 
 <CHANGES>
-### 2026.12.01a-dev
+### 2026.12.01b-dev
 - Development build from the 'dev' branch. For testing purposes only.
 
 ### 2026.12.01
@@ -62,9 +62,9 @@
 - Initial public ScriptLogs release.
 </CHANGES>
 
-<FILE Name="/boot/config/plugins/&name;/&package;.txz" Run="upgradepkg --install-new">
+<FILE Name="/boot/config/plugins/&name;/&package;.txz" Run="upgradepkg --install-new --reinstall">
 <URL>&pluginURL;</URL>
-<MD5>1ddc2459c34d434ec2b54568c03b9632</MD5>
+<MD5>192a48055f074268dd2554d46a35f457</MD5>
 </FILE>
 
 <FILE Name="/boot/config/plugins/&name;/&name;.cfg">
@@ -87,11 +87,14 @@ find -P /usr/local/emhttp/plugins/&name; -type f -exec chmod 644 {} \;
 find -P /usr/local/emhttp/plugins/&name; -name "*.page" -exec chmod 755 {} \;
 find /boot/config/plugins/&name; -maxdepth 1 -type f -name "&name;-*.txz" ! -name "&package;.txz" -delete 2>/dev/null || true
 
-# Drop package records left by older builds whose names upgradepkg could not match.
-for record in /var/log/packages/&name;-*; do
-  [ -e "$record" ] || continue
-  [ "$(basename "$record")" = "&package;" ] || rm -f "$record"
-done
+# Drop package records left by older builds whose names upgradepkg could not match,
+# but only once the current package is recorded.
+if [ -e /var/log/packages/&package; ]; then
+  for record in /var/log/packages/&name;-*; do
+    [ -e "$record" ] || continue
+    [ "$(basename "$record")" = "&package;" ] || rm -f "$record"
+  done
+fi
 
 echo ""
 echo "----------------------------------------------------"
