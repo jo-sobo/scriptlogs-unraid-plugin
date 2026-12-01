@@ -121,6 +121,23 @@ EOT;
     --scriptlogs-accent: #fd8830;
     --scriptlogs-edge-fade: <?= $scriptlogs_theme_light ? 'rgba(255, 255, 255, 0.9)' : 'rgba(26, 26, 26, 0.88)' ?>;
 }
+/* Unraid styles every <button> globally; start from a clean slate inside the tile. */
+#db-scriptlogs button {
+    margin: 0;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    text-transform: none;
+    letter-spacing: normal;
+    font: inherit;
+    line-height: normal;
+    color: inherit;
+    cursor: pointer;
+}
 #scriptlogs-chips {
     display: flex;
     flex-wrap: wrap;
