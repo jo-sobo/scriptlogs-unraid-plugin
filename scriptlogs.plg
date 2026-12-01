@@ -2,19 +2,20 @@
 <!DOCTYPE PLUGIN [
  <!ENTITY name "scriptlogs">
  <!ENTITY author "jo-sobo">
- <!ENTITY version "2026.06.19-dev">
+ <!ENTITY version "2026.12.01-dev">
+ <!ENTITY package "scriptlogs-2026.12.01_dev-noarch-1">
  <!ENTITY branch "dev">
  <!ENTITY displayName "ScriptLogs">
  <!ENTITY gitURL "https://github.com/jo-sobo/scriptlogs-unraid-plugin">
  <!ENTITY supportURL "https://forums.unraid.net/topic/192397-plugin-scriptlogs">
- <!ENTITY pluginURL "&gitURL;/raw/&branch;/packages/&name;-&version;.txz">
+ <!ENTITY pluginURL "&gitURL;/raw/&branch;/packages/&package;.txz">
  <!ENTITY selfURL "&gitURL;/raw/&branch;/&name;.plg">
 ]>
 
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&selfURL;" min="6.9.0" support="&supportURL;">
 
 <CHANGES>
-### 2026.06.19-dev
+### 2026.12.01-dev
 - Development build from the 'dev' branch. For testing purposes only.
 
 ### 2026.06.11
@@ -55,9 +56,9 @@
 - Initial public ScriptLogs release.
 </CHANGES>
 
-<FILE Name="/boot/config/plugins/&name;/&name;-&version;.txz" Run="upgradepkg --install-new">
+<FILE Name="/boot/config/plugins/&name;/&package;.txz" Run="upgradepkg --install-new">
 <URL>&pluginURL;</URL>
-<MD5>40c5364f8e391422a38e9a80c9267092</MD5>
+<MD5>08201e5902a0218506b27cce016dc556</MD5>
 </FILE>
 
 <FILE Name="/boot/config/plugins/&name;/&name;.cfg">
@@ -78,7 +79,13 @@ chown -R root:root /usr/local/emhttp/plugins/&name;
 find -P /usr/local/emhttp/plugins/&name; -type d -exec chmod 755 {} \;
 find -P /usr/local/emhttp/plugins/&name; -type f -exec chmod 644 {} \;
 find -P /usr/local/emhttp/plugins/&name; -name "*.page" -exec chmod 755 {} \;
-find /boot/config/plugins/&name; -maxdepth 1 -type f -name "&name;-*.txz" ! -name "&name;-&version;.txz" -delete 2>/dev/null || true
+find /boot/config/plugins/&name; -maxdepth 1 -type f -name "&name;-*.txz" ! -name "&package;.txz" -delete 2>/dev/null || true
+
+# Drop package records left by older builds whose names upgradepkg could not match.
+for record in /var/log/packages/&name;-*; do
+  [ -e "$record" ] || continue
+  [ "$(basename "$record")" = "&package;" ] || rm -f "$record"
+done
 
 echo ""
 echo "----------------------------------------------------"
@@ -91,7 +98,7 @@ echo ""
 
 <FILE Run="/bin/bash" Method="remove">
 <INLINE>
-removepkg &name;-&version;
+removepkg &package;
 rm -rf /usr/local/emhttp/plugins/&name;
 find /boot/config/plugins/&name; -maxdepth 1 -type f -name "&name;-*.txz" -delete 2>/dev/null || true
 
