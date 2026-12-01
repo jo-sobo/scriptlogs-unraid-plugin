@@ -1,3 +1,9 @@
+### 2026.12.01
+- Redesigned the dashboard tile with square Unraid shapes, status dots on the script tabs, Unraid's monospace log font and matching colours for the black, white, gray and azure themes.
+- Rebuilt the settings page in Unraid's native layout: section title bars, label rows with inline help, a script table and Unraid checkboxes.
+- Fixed the Apply button staying disabled when scripts were only reordered.
+- Packages now use Slackware naming, so updates replace the previous package instead of leaving a stale package record behind.
+
 ### 2026.06.11
 - Removed obsolete pre-rename dashboard and settings page files during install without touching user configuration.
 - Fixed light-theme support so the dashboard tile and settings page actually follow the active Unraid theme; the previous theme overrides relied on body classes that no Unraid version sets.
