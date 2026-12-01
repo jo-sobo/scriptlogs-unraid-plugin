@@ -1,32 +1,50 @@
-<h1><img src="source/scriptlogs.png" alt="ScriptLogs icon" width="42"> ScriptLogs for Unraid</h1>
+<p align="center">
+  <img src="source/scriptlogs.png" alt="ScriptLogs icon" width="72">
+</p>
 
-ScriptLogs adds a compact dashboard widget for selected User Scripts. It shows script status and log output directly on the Unraid Dashboard, without keeping the User Scripts page open.
+<h1 align="center">ScriptLogs for Unraid</h1>
+
+<p align="center">
+  Status and log output of your User Scripts, directly on the Unraid dashboard.
+</p>
+
+<p align="center">
+  <img src="scriptlogs_screenshot_running.png" alt="ScriptLogs dashboard tile showing the live log of a script running in the background" width="560">
+</p>
 
 ## Screenshots
 
 <p>
-  <img src="scriptlogs_screenshot_slim.png" alt="Compact ScriptLogs dashboard widget" width="48%">
-  <img src="scriptlogs_screenshot_running.png" alt="Running script in the ScriptLogs dashboard widget" width="48%">
+  <img src="scriptlogs_screenshot_idle.png" align="top" alt="Idle script with the last log of its previous background run" width="49%">
+  <img src="scriptlogs_screenshot_scroll.png" align="top" alt="Many scripts in a scrollable tab bar, one running in the foreground" width="49%">
 </p>
 <p>
-  <img src="scriptlogs_screenshot_idle.png" alt="Idle script in the ScriptLogs dashboard widget" width="48%">
-  <img src="scriptlogs_screenshot_scroll.png" alt="Scrollable ScriptLogs log output" width="48%">
+  <img src="scriptlogs_screenshot_slim.png" align="top" alt="Collapsed tile with one status chip per script" width="49%">
 </p>
 
 ## Features
 
-- Dashboard tile for selected User Scripts.
-- Color-coded script tabs for running and idle scripts.
-- Collapsed dashboard state with compact status chips.
-- Custom dashboard order for selected scripts.
-- Scrollable log viewer with optional auto-scroll.
-- Live log output for scripts running in the background.
-- Optional display of the last known background log for idle scripts.
-- Configurable refresh interval.
-- Configurable log font size.
-- Optional removal of empty log lines.
-- Light and dark theme support.
-- Dedicated settings page with compact script selection and drag handles.
+**Dashboard tile**
+
+- One tab per selected User Script, in the order set in the settings.
+- Status dot per script: green while it runs in the background or foreground, grey when idle.
+- Live log output for scripts running in the background, updated at the refresh interval.
+- Optional last log for idle scripts, taken from their last background run.
+- A short notice for scripts running in the foreground, whose live output stays in the User Scripts window.
+- Collapsed tile with one status chip per script.
+- With many scripts the tab bar scrolls, with its own scrollbar and keyboard navigation.
+- Follows the Unraid theme (black, white, gray, azure).
+
+**Log view**
+
+- The last 100 lines (up to 256 KB) of each log, with a marker when older output is cut off.
+- Auto-scroll to new output, which can be switched off while reading.
+- Five font sizes and optional removal of empty lines.
+
+**Settings**
+
+- Choose the scripts to show and reorder them by drag handle or arrows.
+- Unraid's native settings layout with inline help.
 
 ## Requirements
 
@@ -35,72 +53,60 @@ ScriptLogs adds a compact dashboard widget for selected User Scripts. It shows s
 
 ## Installation
 
-ScriptLogs is available through Unraid Community Applications.
+ScriptLogs is available through Unraid **Community Applications**.
 
-For manual installation:
+For manual installation, open **Plugins > Install Plugin**, paste this URL and install:
 
-1. Open the Unraid web interface.
-2. Go to **Plugins**.
-3. Click **Install Plugin**.
-4. Paste this URL and install:
+```text
+https://raw.githubusercontent.com/jo-sobo/scriptlogs-unraid-plugin/main/scriptlogs.plg
+```
 
-   ```text
-   https://raw.githubusercontent.com/jo-sobo/scriptlogs-unraid-plugin/main/scriptlogs.plg
-   ```
+**Development builds** come from the `dev` branch and are meant for testing only:
+
+```text
+https://raw.githubusercontent.com/jo-sobo/scriptlogs-unraid-plugin/dev/scriptlogs.plg
+```
+
+Installing one URL over the other switches the update channel. Your settings are kept.
 
 ## Configuration
 
-Open **Settings > User Utilities > ScriptLogs Settings** in the Unraid web interface.
+Open **Settings > User Utilities > ScriptLogs Settings**.
 
-Available settings:
+- **Automatic refresh** and **refresh interval:** how often the tile checks script status and logs (1 to 86400 seconds). With automatic refresh off, the tile loads once when the dashboard opens.
+- **Idle script logs:** show the last saved background log of scripts that are not running.
+- **Log font size:** text size of the log view.
+- **Empty log lines:** remove or keep blank lines in the log output.
+- **Script selection:** the User Scripts shown on the dashboard and their tab order.
 
-- **Automatic refresh:** Enable or disable dashboard updates.
-- **Refresh interval:** Set how often the widget checks script status and logs.
-- **Idle script logs:** Show the last saved background log when a script is idle.
-- **Log font size:** Choose the text size used in the dashboard log viewer.
-- **Empty log lines:** Remove or preserve blank lines in log output.
-- **Script selection:** Choose which User Scripts appear in the dashboard widget.
-- **Dashboard order:** Drag selected scripts into the preferred tab order.
+Click a setting's label for its help text. Click **Apply** to save; the tile picks up the changes on the next refresh.
 
-Click **Apply** to save changes. The dashboard widget updates on the next refresh.
+## How it works
 
-## How It Works
+The tile polls a small plugin API at the configured interval. The API reads the runtime state of the User Scripts plugin:
 
-The dashboard widget polls a local plugin API at the configured refresh interval.
+- Foreground runs are detected from the process list via `startScript.sh`.
+- Background runs are detected through `/tmp/user.scripts/running/`.
+- Logs are read from `/tmp/user.scripts/tmpScripts/<script-name>/log.txt`, from the end of the file.
 
-Status detection uses the User Scripts runtime state:
+The selected tab stays selected across refreshes.
 
-- Foreground scripts are detected from the process list via `startScript.sh`.
-- Background scripts are detected through `/tmp/user.scripts/running/`.
+## Known limitations
 
-Log output is read from User Scripts log files in:
-
-```text
-/tmp/user.scripts/tmpScripts/<script-name>/log.txt
-```
-
-ScriptLogs tails the most recent log output, optionally removes empty lines, and displays it in the dashboard tile. It preserves the selected tab across refreshes when possible. Foreground scripts still write their live output to the User Scripts window, so ScriptLogs shows a short notice instead of duplicating that stream.
+- Foreground runs write their live output only to the User Scripts window, so ScriptLogs shows a notice instead. A last log for idle scripts exists only for background runs.
+- Only the end of each log is shown (100 lines, 256 KB).
+- ScriptLogs only reads status and logs. Starting, stopping and scheduling scripts stays in User Scripts.
 
 ## Support
 
-For general support, use the Unraid forum thread:
+Unraid forum thread: https://forums.unraid.net/topic/192397-plugin-scriptlogs
 
-https://forums.unraid.net/topic/192397-plugin-scriptlogs
-
-Source code and issue tracking are on GitHub:
-
-https://github.com/jo-sobo/scriptlogs-unraid-plugin/issues
+Source code and issues: https://github.com/jo-sobo/scriptlogs-unraid-plugin/issues
 
 ## Acknowledgments
 
 Thanks to Andrew Zawadzki for creating and maintaining the User Scripts plugin.
 
-## Donation
-
-If ScriptLogs is useful to you, donations are welcome:
-
-https://coff.ee/magnum.308
-
 ## License
 
-This project is licensed under the GPL v3. See [LICENSE](LICENSE) for details.
+GPL v3. See [LICENSE](LICENSE).
