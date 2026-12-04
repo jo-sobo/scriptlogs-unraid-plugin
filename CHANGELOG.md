@@ -1,3 +1,7 @@
+### Unreleased
+- Added optional script controls to the dashboard tile: a Run button that starts the selected script in the background through User Scripts after a confirmation, a play control on idle scripts in the collapsed tile and a Full log button that opens the whole log in a new browser tab.
+- Added the "Script controls" setting, off by default. While it is off, the plugin API does not start scripts or serve full logs.
+
 ### 2026.12.04
 - Redesigned the dashboard tile with square Unraid shapes, status dots on the script tabs, Unraid's monospace log font and matching colours for the black, white, gray and azure themes.
 - Rebuilt the settings page in Unraid's native layout: section title bars, label rows with inline help, a script table and Unraid checkboxes.

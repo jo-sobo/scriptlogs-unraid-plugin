@@ -32,6 +32,7 @@
 - Optional last log for idle scripts, taken from their last background run.
 - A short notice for scripts running in the foreground, whose live output stays in the User Scripts window.
 - Collapsed tile with one status chip per script.
+- Optional script controls: start the selected script in the background after a confirmation, open its full log in a new browser tab, or start idle scripts from the collapsed tile. Off by default.
 - With many scripts the tab bar scrolls, with its own scrollbar and keyboard navigation.
 - Follows the Unraid theme (black, white, gray, azure).
 
@@ -77,6 +78,7 @@ Open **Settings > User Utilities > ScriptLogs Settings**.
 - **Idle script logs:** show the last saved background log of scripts that are not running.
 - **Log font size:** text size of the log view.
 - **Empty log lines:** remove or keep blank lines in the log output.
+- **Script controls:** show the Run and Full log buttons and the play control on collapsed chips. While this is off, ScriptLogs does not start scripts or serve full logs.
 - **Script selection:** the User Scripts shown on the dashboard and their tab order.
 
 Click a setting's label for its help text. Click **Apply** to save; the tile picks up the changes on the next refresh.
@@ -95,7 +97,7 @@ The selected tab stays selected across refreshes.
 
 - Foreground runs write their live output only to the User Scripts window, so ScriptLogs shows a notice instead. A last log for idle scripts exists only for background runs.
 - Only the end of each log is shown (100 lines, 256 KB).
-- ScriptLogs only reads status and logs. Starting, stopping and scheduling scripts stays in User Scripts.
+- ScriptLogs starts scripts only in the background, and only with script controls turned on. Foreground runs, stopping and scheduling stay in User Scripts.
 
 ## Support
 

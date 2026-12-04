@@ -97,12 +97,70 @@ function scriptlogs_format_tail_text($tail)
     return $text;
 }
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
-    header('HTTP/1.1 405 Method Not Allowed');
-    exit('Only GET requests allowed');
+$request_method = $_SERVER['REQUEST_METHOD'] ?? '';
+$action = $request_method === 'POST' ? ($_POST['action'] ?? '') : ($_GET['action'] ?? '');
+
+if ($request_method === 'POST' && $action === 'run_script') {
+    // Unraid's local_prepend.php has already rejected POSTs without a valid csrf_token.
+    header('Content-Type: application/json');
+    header('Cache-Control: no-cache, must-revalidate');
+
+    $cfg = scriptlogs_read_cfg('scriptlogs');
+    if (!scriptlogs_controls_enabled($cfg)) {
+        $result = scriptlogs_run_result(false, 403, scriptlogs_t('Script controls are turned off in the ScriptLogs settings.'));
+    } else {
+        $result = scriptlogs_start_background_script(
+            isset($_POST['script']) ? (string)$_POST['script'] : '',
+            scriptlogs_parse_enabled_scripts($cfg['ENABLED_SCRIPTS'] ?? '')
+        );
+    }
+
+    http_response_code($result['http_status']);
+    echo json_encode(['ok' => $result['ok'], 'message' => $result['message']], scriptlogs_json_options());
+    exit;
 }
 
-if (!isset($_GET['action']) || $_GET['action'] !== 'get_script_states') {
+if ($request_method !== 'GET') {
+    header('HTTP/1.1 405 Method Not Allowed');
+    exit('Method not allowed');
+}
+
+if ($action === 'get_full_log') {
+    header('Content-Type: text/plain; charset=utf-8');
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: no-cache, must-revalidate');
+
+    $cfg = scriptlogs_read_cfg('scriptlogs');
+    if (!scriptlogs_controls_enabled($cfg)) {
+        http_response_code(403);
+        exit(scriptlogs_t('Script controls are turned off in the ScriptLogs settings.'));
+    }
+
+    $script_name = isset($_GET['script']) ? trim((string)$_GET['script']) : '';
+    $enabled_scripts = scriptlogs_parse_enabled_scripts($cfg['ENABLED_SCRIPTS'] ?? '');
+    if (!scriptlogs_is_safe_script_name($script_name) || !in_array($script_name, $enabled_scripts, true)) {
+        http_response_code(403);
+        exit(scriptlogs_t('This script is not selected in the ScriptLogs settings.'));
+    }
+
+    $log_file = "/tmp/user.scripts/tmpScripts/{$script_name}/log.txt";
+    if (!@is_file($log_file) || !@is_readable($log_file)) {
+        http_response_code(404);
+        exit(scriptlogs_t('No log found for this script (it has not run in the background since the last boot, or its log was deleted).'));
+    }
+
+    $size = @filesize($log_file);
+    if ($size !== false) {
+        header('Content-Length: ' . $size);
+    }
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    @readfile($log_file);
+    exit;
+}
+
+if ($action !== 'get_script_states') {
     header('HTTP/1.1 400 Bad Request');
     header('Content-Type: application/json');
     echo json_encode(['error' => 'Invalid action'], scriptlogs_json_options());
