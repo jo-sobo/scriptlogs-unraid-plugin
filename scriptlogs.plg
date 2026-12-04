@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
  <!ENTITY name "scriptlogs">
  <!ENTITY author "jo-sobo">
- <!ENTITY version "2026.12.04-dev">
- <!ENTITY package "scriptlogs-2026.12.04_dev-noarch-1">
+ <!ENTITY version "2026.12.04a-dev">
+ <!ENTITY package "scriptlogs-2026.12.04a_dev-noarch-1">
  <!ENTITY branch "dev">
  <!ENTITY displayName "ScriptLogs">
  <!ENTITY gitURL "https://github.com/jo-sobo/scriptlogs-unraid-plugin">
@@ -15,7 +15,7 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&selfURL;" min="6.9.0" support="&supportURL;">
 
 <CHANGES>
-### 2026.12.04-dev
+### 2026.12.04a-dev
 - Development build from the 'dev' branch. For testing purposes only.
 
 ### Unreleased
@@ -70,7 +70,7 @@
 
 <FILE Name="/boot/config/plugins/&name;/&package;.txz" Run="upgradepkg --install-new --reinstall">
 <URL>&pluginURL;</URL>
-<MD5>1caa89084da4eedb2af286e249ed2ed6</MD5>
+<MD5>11b837aabbdb916edf787cedb90c4395</MD5>
 </FILE>
 
 <FILE Name="/boot/config/plugins/&name;/&name;.cfg">
