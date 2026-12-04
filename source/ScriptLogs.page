@@ -6,7 +6,10 @@ require_once '/usr/local/emhttp/plugins/dynamix/include/Helpers.php';
 require_once '/usr/local/emhttp/plugins/scriptlogs/scriptlogs_common.php';
 
 $cfg = scriptlogs_read_cfg('scriptlogs');
-$scriptlogs_theme_light = scriptlogs_theme_is_light();
+$scriptlogs_theme = scriptlogs_theme_name();
+if (!in_array($scriptlogs_theme, ['black', 'white', 'gray', 'azure'], true)) {
+    $scriptlogs_theme = scriptlogs_theme_is_light() ? 'white' : 'black';
+}
 
 $scriptlogs_text = [
     'title' => scriptlogs_t('ScriptLogs'),
@@ -46,7 +49,7 @@ $last_update_text = htmlspecialchars($scriptlogs_text['lastUpdate'], ENT_QUOTES,
 $pluginname = 'scriptlogs';
 
 $mytiles[$pluginname]['column1'] = <<<EOT
-<tbody id="db-scriptlogs" title="{$tile_title}">
+<tbody id="db-scriptlogs" title="{$tile_title}" data-scriptlogs-theme="{$scriptlogs_theme}">
     <tr>
         <td>
             <i class="fa fa-fw fa-close control tile" onclick="dismiss($(this))" title="Close Tile"></i>
@@ -100,27 +103,95 @@ EOT;
 ?>
 
 <style>
+/* Theme values from unraid/webgui 7.4.1 (styles/themes/*.css); the var() wins where Unraid defines it. */
 #db-scriptlogs {
-    --scriptlogs-tab-surface: var(--table-header-background-color, <?= $scriptlogs_theme_light ? '#f7f7f7' : '#222' ?>);
-    --scriptlogs-log-surface: var(--background-color, <?= $scriptlogs_theme_light ? '#fff' : '#1a1a1a' ?>);
-    --scriptlogs-border: var(--border-color, <?= $scriptlogs_theme_light ? '#bbb' : '#555' ?>);
-    --scriptlogs-border-soft: var(--border-color, <?= $scriptlogs_theme_light ? '#c8c8c8' : '#444' ?>);
-    --scriptlogs-scrollbar-border: var(--border-color, <?= $scriptlogs_theme_light ? '#d6d6d6' : '#2c2c2c' ?>);
-    --scriptlogs-text: var(--text-color, <?= $scriptlogs_theme_light ? '#222' : '#e0e0e0' ?>);
-    --scriptlogs-strong-text: var(--text-color, <?= $scriptlogs_theme_light ? '#111' : '#eee' ?>);
-    --scriptlogs-muted-text: <?= $scriptlogs_theme_light ? '#4b5563' : '#999' ?>;
-    --scriptlogs-footer-text: <?= $scriptlogs_theme_light ? '#555' : '#777' ?>;
-    --scriptlogs-footer-label: <?= $scriptlogs_theme_light ? '#444' : '#858585' ?>;
-    --scriptlogs-running-border: <?= $scriptlogs_theme_light ? '#3f7f46' : '#3a6b3a' ?>;
-    --scriptlogs-running-text: <?= $scriptlogs_theme_light ? '#213b25' : '#ccc' ?>;
-    --scriptlogs-dot-idle: <?= $scriptlogs_theme_light ? '#888' : '#555' ?>;
-    --scriptlogs-scrollbar-thumb: var(--scrollbar-color, <?= $scriptlogs_theme_light ? '#8a8a8a' : '#4a4a4a' ?>);
-    --scriptlogs-scrollbar-thumb-hover: <?= $scriptlogs_theme_light ? '#666' : '#676767' ?>;
-    --scriptlogs-scrollbar-glow: <?= $scriptlogs_theme_light ? 'rgba(0, 0, 0, 0.1)' : 'rgba(255, 255, 255, 0.06)' ?>;
-    --scriptlogs-scrollbar-glow-strong: <?= $scriptlogs_theme_light ? 'rgba(0, 0, 0, 0.22)' : 'rgba(255, 255, 255, 0.16)' ?>;
-    --scriptlogs-accent: #fd8830;
-    --scriptlogs-edge-fade: <?= $scriptlogs_theme_light ? 'rgba(255, 255, 255, 0.9)' : 'rgba(26, 26, 26, 0.88)' ?>;
+    --ut-accent: #ff8c2f;
+    --ut-ok-orb: #33cc33;
+    --ut-mute-orb: #cccccc;
+    --ut-mono: bitstream, "Bitstream Vera Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
+#db-scriptlogs[data-scriptlogs-theme="black"] {
+    --ut-page-bg: var(--background-color, #1d1b1b);
+    --ut-tile-bg: var(--mild-background-color, #262626);
+    --ut-shade-bg: var(--shade-bg-color, #212121);
+    --ut-text: var(--text-color, #f2f2f2);
+    --ut-text-alt: var(--alt-text-color, #808080);
+    --ut-border: var(--border-color, #404040);
+    --ut-bar-fill: #909090;
+}
+#db-scriptlogs[data-scriptlogs-theme="white"] {
+    --ut-page-bg: var(--background-color, #f2f2f2);
+    --ut-tile-bg: var(--mild-background-color, #f7f9f9);
+    --ut-shade-bg: var(--shade-bg-color, #e8e8e8);
+    --ut-text: var(--text-color, #1d1b1b);
+    --ut-text-alt: var(--alt-text-color, #909090);
+    --ut-border: var(--border-color, #d3d3d3);
+    --ut-bar-fill: #909090;
+}
+#db-scriptlogs[data-scriptlogs-theme="gray"] {
+    --ut-page-bg: var(--background-color, #1d1b1b);
+    --ut-tile-bg: var(--dashboard-background-color, #212f3d);
+    --ut-shade-bg: var(--shade-bg-color, #121510);
+    --ut-text: var(--text-color, #606e7f);
+    --ut-text-alt: var(--alt-text-color, #606e7f);
+    --ut-border: var(--border-color, #606e7f);
+    --ut-bar-fill: #606e7f;
+}
+#db-scriptlogs[data-scriptlogs-theme="azure"] {
+    --ut-page-bg: var(--background-color, #e8e8e8);
+    --ut-tile-bg: var(--dashboard-background-color, #d7dbdd);
+    --ut-shade-bg: var(--shade-bg-color, #edeaef);
+    --ut-text: var(--text-color, #606e7f);
+    --ut-text-alt: var(--alt-text-color, #9794a0);
+    --ut-border: var(--border-color, #606e7f);
+    --ut-bar-fill: #606e7f;
+}
+#db-scriptlogs {
+    --scriptlogs-line: color-mix(in srgb, var(--ut-border) 55%, transparent);
+    --scriptlogs-line-soft: color-mix(in srgb, var(--ut-border) 30%, transparent);
+    --scriptlogs-sink: color-mix(in srgb, var(--ut-tile-bg) 60%, var(--ut-page-bg));
+}
+/* Unraid styles every <button> globally; start from a clean slate inside the tile. */
+#db-scriptlogs button {
+    margin: 0;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    text-transform: none;
+    letter-spacing: normal;
+    font: inherit;
+    line-height: normal;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* status dots */
+#db-scriptlogs .scriptlogs-orb {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--ut-mute-orb);
+}
+#db-scriptlogs .sl-running .scriptlogs-orb {
+    background: var(--ut-ok-orb);
+    animation: scriptlogs-ping 2s ease-out infinite;
+}
+@keyframes scriptlogs-ping {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ut-ok-orb) 60%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--ut-ok-orb) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #db-scriptlogs .sl-running .scriptlogs-orb {
+        animation: none;
+    }
+}
+
+/* collapsed */
 #scriptlogs-chips {
     display: flex;
     flex-wrap: wrap;
@@ -128,38 +199,30 @@ EOT;
     padding: 7px 0;
 }
 .scriptlogs-chip {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
+    min-width: 0;
+    padding: 4px 10px 4px 8px;
+    border: 1px solid var(--scriptlogs-line-soft);
+    background: var(--scriptlogs-sink);
     font-size: 12px;
-    padding: 4px 10px;
-    border: 1px solid var(--scriptlogs-border-soft);
-    color: var(--scriptlogs-muted-text);
-    background: var(--scriptlogs-tab-surface);
+    color: var(--ut-text-alt);
     white-space: nowrap;
 }
-.scriptlogs-chip .sl-dot {
-    width: 7.2px;
-    height: 7.2px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    background: var(--scriptlogs-dot-idle);
-}
 .scriptlogs-chip.sl-running {
-    border-color: var(--scriptlogs-running-border);
-    color: var(--scriptlogs-running-text);
+    border-color: var(--scriptlogs-line);
+    color: var(--ut-text);
 }
-.scriptlogs-chip.sl-running .sl-dot {
-    background: #4CAF50;
-    animation: scriptlogs-running-dot-pulse 2.4s ease-in-out infinite;
-}
+
+/* tab shell: hover scrollbar lane and edge fades */
 #scriptlogs-tab-shell {
     position: relative;
     width: 0;
     min-width: 100%;
     max-width: 100%;
     box-sizing: border-box;
-    padding-top: 10px;
+    padding-top: 8px;
     --scriptlogs-selected-join-left: 0px;
     --scriptlogs-selected-join-width: 0px;
 }
@@ -177,11 +240,11 @@ EOT;
 }
 #scriptlogs-tab-shell::before {
     left: 0;
-    background: linear-gradient(90deg, var(--scriptlogs-edge-fade), transparent);
+    background: linear-gradient(90deg, var(--ut-tile-bg), transparent);
 }
 #scriptlogs-tab-shell::after {
     right: 0;
-    background: linear-gradient(270deg, var(--scriptlogs-edge-fade), transparent);
+    background: linear-gradient(270deg, var(--ut-tile-bg), transparent);
 }
 #scriptlogs-tab-shell.has-left-overflow::before,
 #scriptlogs-tab-shell.has-right-overflow::after {
@@ -191,7 +254,7 @@ EOT;
     position: relative;
     width: 100%;
     height: 4px;
-    margin-bottom: 1px;
+    margin-bottom: 2px;
     opacity: 0;
     transition: opacity 180ms ease;
 }
@@ -215,12 +278,9 @@ EOT;
 }
 #scriptlogs-tab-scrollbar-visual {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 1px;
-    height: 2px;
-    background: var(--scriptlogs-log-surface);
-    border: 1px solid var(--scriptlogs-scrollbar-border);
+    inset: 0;
+    background: var(--scriptlogs-sink);
+    border: 1px solid var(--scriptlogs-line-soft);
     cursor: pointer;
     touch-action: none;
     z-index: 2;
@@ -228,28 +288,25 @@ EOT;
 #scriptlogs-tab-scrollbar-thumb {
     position: absolute;
     top: 0;
+    bottom: 0;
     left: 0;
-    height: 2px;
     min-width: 24px;
-    background: var(--scriptlogs-scrollbar-thumb);
-    border-radius: 999px;
-    overflow: hidden;
-    box-shadow: 0 0 2px var(--scriptlogs-scrollbar-glow);
+    background: var(--ut-bar-fill);
     cursor: grab;
     touch-action: none;
-    transition: background 140ms ease, box-shadow 140ms ease;
 }
 #scriptlogs-tab-scrollbar-thumb:active {
     cursor: grabbing;
 }
 #scriptlogs-tab-scrollbar-visual:hover #scriptlogs-tab-scrollbar-thumb,
 #scriptlogs-tab-scrollbar-shell.is-dragging #scriptlogs-tab-scrollbar-thumb {
-    background: var(--scriptlogs-scrollbar-thumb-hover);
-    box-shadow: 0 0 5px var(--scriptlogs-scrollbar-glow-strong);
+    background: var(--ut-text-alt);
 }
 #scriptlogs-tab-scrollbar-spacer {
     height: 1px;
 }
+
+/* folder tabs */
 #scriptlogs-tab-bar {
     display: flex;
     flex-direction: row;
@@ -258,75 +315,50 @@ EOT;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
-    border-bottom: 1px solid var(--scriptlogs-border);
+    border-bottom: 1px solid var(--scriptlogs-line);
 }
 #scriptlogs-tab-bar::-webkit-scrollbar {
     display: none;
 }
 .scriptlogs-tab {
-    padding: 7px 14px;
-    font-size: 14.4px;
-    font-weight: bold;
-    color: var(--scriptlogs-muted-text);
-    cursor: pointer;
-    border: 1px solid var(--scriptlogs-border);
-    border-bottom: none;
-    background: var(--scriptlogs-tab-surface);
-    user-select: none;
-    white-space: nowrap;
     position: relative;
     flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ut-text-alt);
+    cursor: pointer;
+    border: 1px solid var(--scriptlogs-line);
+    border-bottom: none;
+    background: var(--ut-shade-bg);
+    user-select: none;
+    white-space: nowrap;
 }
 .scriptlogs-tab + .scriptlogs-tab {
     border-left: none;
 }
-.scriptlogs-tab-label {
-    position: relative;
-    z-index: 2;
+.scriptlogs-tab:hover {
+    color: var(--ut-text);
 }
-.scriptlogs-tab-running-mark,
-.scriptlogs-tab-selected-mark {
-    display: none;
-    position: absolute;
-    pointer-events: none;
-}
-.scriptlogs-tab.sl-running {
-    padding-top: 8px;
-}
-.scriptlogs-tab.sl-running .scriptlogs-tab-running-mark {
-    display: block;
-    top: 0;
-    left: 14px;
-    right: 14px;
-    height: 1px;
-    background: #4CAF50;
-    box-shadow: 0 0 3px rgba(76, 175, 80, 0.18);
-    animation: scriptlogs-running-mark-pulse 2.4s ease-in-out infinite;
-    -webkit-mask-image:
-        linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%),
-        linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-        linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%),
-        linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
-    mask-composite: intersect;
-    z-index: 3;
-}
-.scriptlogs-tab.sl-running.sl-selected .scriptlogs-tab-running-mark {
-    height: 3px;
+.scriptlogs-tab:focus-visible {
+    outline: 2px solid var(--ut-accent);
+    outline-offset: -2px;
 }
 .scriptlogs-tab.sl-selected {
-    background: var(--scriptlogs-log-surface);
-    color: var(--scriptlogs-strong-text);
+    background: var(--scriptlogs-sink);
+    color: var(--ut-text);
 }
-.scriptlogs-tab.sl-selected .scriptlogs-tab-selected-mark {
-    display: block;
+.scriptlogs-tab.sl-selected::before {
+    content: "";
+    position: absolute;
     left: 0;
     right: 0;
     top: 0;
     height: 2px;
-    background: var(--scriptlogs-accent);
-    z-index: 1;
+    background: var(--ut-accent);
 }
 #scriptlogs-tab-selected-join {
     display: none;
@@ -335,38 +367,19 @@ EOT;
     bottom: -1px;
     width: var(--scriptlogs-selected-join-width);
     height: 2px;
-    background: var(--scriptlogs-log-surface);
+    background: var(--scriptlogs-sink);
     pointer-events: none;
     z-index: 4;
 }
 #scriptlogs-tab-shell.has-selected-join #scriptlogs-tab-selected-join {
     display: block;
 }
-@keyframes scriptlogs-running-mark-pulse {
-    0%,
-    100% {
-        opacity: 0.55;
-        box-shadow: 0 0 3px rgba(76, 175, 80, 0.18);
-    }
-    50% {
-        opacity: 1;
-        box-shadow: 0 0 9px rgba(76, 175, 80, 0.48);
-    }
-}
-@keyframes scriptlogs-running-dot-pulse {
-    0%,
-    100% {
-        opacity: 0.55;
-        box-shadow: 0 0 3px rgba(76, 175, 80, 0.18);
-    }
-    50% {
-        opacity: 1;
-        box-shadow: 0 0 10px rgba(76, 175, 80, 0.52);
-    }
-}
+
+/* log view */
 #scriptlogs-log-box {
-    border: 1px solid var(--scriptlogs-border);
-    background: var(--scriptlogs-log-surface);
+    border: 1px solid var(--scriptlogs-line);
+    border-top: 0;
+    background: var(--scriptlogs-sink);
     height: 200px;
     min-width: min(360px, 100%);
     overflow-y: auto;
@@ -375,9 +388,10 @@ EOT;
 #scriptlogs-logs {
     margin: 0;
     padding: 8px;
-    color: var(--scriptlogs-text);
-    font-family: monospace;
+    color: var(--ut-text);
+    font-family: var(--ut-mono);
     font-size: <?= $log_font_size ?>;
+    line-height: 1.45;
     white-space: pre-wrap;
     overflow-wrap: break-word;
     word-break: break-all;
@@ -386,26 +400,32 @@ EOT;
     border: none;
     background: transparent;
 }
+
+/* footer */
 #scriptlogs-footer {
-    margin-top: 5px;
-    font-size: 10px;
-    color: var(--scriptlogs-footer-text);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--scriptlogs-line-soft);
+    font-size: 11.5px;
+    color: var(--ut-text-alt);
+    font-variant-numeric: tabular-nums;
 }
 #scriptlogs-footer label {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     cursor: pointer;
-    color: var(--scriptlogs-footer-label);
+    white-space: nowrap;
 }
 #scriptlogs-footer input[type="checkbox"] {
-    width: 11px;
-    height: 11px;
+    width: 12px;
+    height: 12px;
     margin: 0;
-    accent-color: var(--scriptlogs-accent);
+    accent-color: var(--ut-accent);
 }
 </style>
 
@@ -427,7 +447,7 @@ EOT;
         (scripts || []).forEach(function(script) {
             var isRunning = script.status === 'running';
             var chip = $('<div>').addClass('scriptlogs-chip').toggleClass('sl-running', isRunning);
-            $('<span>').addClass('sl-dot').appendTo(chip);
+            $('<span>').addClass('scriptlogs-orb').appendTo(chip);
             $('<span>').text(script.name).appendTo(chip);
             chips.append(chip);
         });
@@ -692,9 +712,8 @@ EOT;
                     .attr('aria-selected', 'false')
                     .attr('aria-controls', 'scriptlogs-logs');
 
-                $('<span>').addClass('scriptlogs-tab-running-mark').appendTo(tab);
+                $('<span>').addClass('scriptlogs-orb').appendTo(tab);
                 $('<span>').addClass('scriptlogs-tab-label').appendTo(tab);
-                $('<span>').addClass('scriptlogs-tab-selected-mark').appendTo(tab);
             }
 
             seen[scriptName] = true;

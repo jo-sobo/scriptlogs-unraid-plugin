@@ -1,6 +1,6 @@
 **ScriptLogs**
 
-A dashboard widget to monitor the status and view the logs of your selected User Scripts in real-time, directly on the Unraid dashboard.
+Status and log output of selected User Scripts directly on the Unraid dashboard: one tab per script with running and idle state, the live log of background runs, the optional last log of idle scripts, a custom tab order and a collapsed status view.
 
 **Requirements:** User Scripts plugin by Andrew Zawadzki
 

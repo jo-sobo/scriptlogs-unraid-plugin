@@ -1,3 +1,9 @@
+### 2026.12.04
+- Redesigned the dashboard tile with square Unraid shapes, status dots on the script tabs, Unraid's monospace log font and matching colours for the black, white, gray and azure themes.
+- Rebuilt the settings page in Unraid's native layout: section title bars, label rows with inline help, a script table and Unraid checkboxes.
+- Fixed the Apply button staying disabled when scripts were only reordered.
+- Packages now use Slackware naming, so updates replace the previous package instead of leaving a stale package record behind.
+
 ### 2026.06.19
 - Fixed duplicate ScriptLogs settings entries after the branding rename by removing obsolete page files during updates while preserving user configuration.
 
