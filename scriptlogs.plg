@@ -2,30 +2,29 @@
 <!DOCTYPE PLUGIN [
  <!ENTITY name "scriptlogs">
  <!ENTITY author "jo-sobo">
- <!ENTITY version "2026.12.01c-dev">
- <!ENTITY package "scriptlogs-2026.12.01c_dev-noarch-1">
- <!ENTITY branch "dev">
+ <!ENTITY version "2026.12.04">
+ <!ENTITY package "scriptlogs-2026.12.04-noarch-1">
+ <!ENTITY branch "main">
  <!ENTITY displayName "ScriptLogs">
  <!ENTITY gitURL "https://github.com/jo-sobo/scriptlogs-unraid-plugin">
  <!ENTITY supportURL "https://forums.unraid.net/topic/192397-plugin-scriptlogs">
- <!ENTITY pluginURL "&gitURL;/raw/&branch;/packages/&package;.txz">
+ <!ENTITY pluginURL "&gitURL;/releases/download/&version;/&package;.txz">
  <!ENTITY selfURL "&gitURL;/raw/&branch;/&name;.plg">
 ]>
 
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&selfURL;" min="6.9.0" support="&supportURL;">
 
 <CHANGES>
-### 2026.12.01c-dev
-- Development build from the 'dev' branch. For testing purposes only.
-
-### 2026.12.01
+### 2026.12.04
 - Redesigned the dashboard tile with square Unraid shapes, status dots on the script tabs, Unraid's monospace log font and matching colours for the black, white, gray and azure themes.
 - Rebuilt the settings page in Unraid's native layout: section title bars, label rows with inline help, a script table and Unraid checkboxes.
 - Fixed the Apply button staying disabled when scripts were only reordered.
 - Packages now use Slackware naming, so updates replace the previous package instead of leaving a stale package record behind.
 
+### 2026.06.19
+- Fixed duplicate ScriptLogs settings entries after the branding rename by removing obsolete page files during updates while preserving user configuration.
+
 ### 2026.06.11
-- Removed obsolete pre-rename dashboard and settings page files during install without touching user configuration.
 - Fixed light-theme support so the dashboard tile and settings page actually follow the active Unraid theme; the previous theme overrides relied on body classes that no Unraid version sets.
 - Switched theme handling to server-side detection of the Unraid theme with native webGui CSS variables on Unraid 7.1+ and tuned fallback palettes for older versions.
 - Fixed unreadable gray settings text and the dark-only script selection panel, dashboard tabs, and log view in light themes.
@@ -64,7 +63,7 @@
 
 <FILE Name="/boot/config/plugins/&name;/&package;.txz" Run="upgradepkg --install-new --reinstall">
 <URL>&pluginURL;</URL>
-<MD5>8a2d6391cb4dfecb8af4189751bbe7ef</MD5>
+<MD5>8def4070cf44b92265ea37b4c6ca8ebc</MD5>
 </FILE>
 
 <FILE Name="/boot/config/plugins/&name;/&name;.cfg">
