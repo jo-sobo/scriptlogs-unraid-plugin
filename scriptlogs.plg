@@ -2,23 +2,20 @@
 <!DOCTYPE PLUGIN [
  <!ENTITY name "scriptlogs">
  <!ENTITY author "jo-sobo">
- <!ENTITY version "2026.12.04a-dev">
- <!ENTITY package "scriptlogs-2026.12.04a_dev-noarch-1">
- <!ENTITY branch "dev">
+ <!ENTITY version "2026.12.04a">
+ <!ENTITY package "scriptlogs-2026.12.04a-noarch-1">
+ <!ENTITY branch "main">
  <!ENTITY displayName "ScriptLogs">
  <!ENTITY gitURL "https://github.com/jo-sobo/scriptlogs-unraid-plugin">
  <!ENTITY supportURL "https://forums.unraid.net/topic/192397-plugin-scriptlogs">
- <!ENTITY pluginURL "&gitURL;/raw/&branch;/packages/&package;.txz">
+ <!ENTITY pluginURL "&gitURL;/releases/download/&version;/&package;.txz">
  <!ENTITY selfURL "&gitURL;/raw/&branch;/&name;.plg">
 ]>
 
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&selfURL;" min="6.9.0" support="&supportURL;">
 
 <CHANGES>
-### 2026.12.04a-dev
-- Development build from the 'dev' branch. For testing purposes only.
-
-### Unreleased
+### 2026.12.04a
 - Added optional script controls to the dashboard tile: a Run button that starts the selected script in the background through User Scripts after a confirmation, a play control on idle scripts in the collapsed tile and a Full log button that opens the whole log in a new browser tab.
 - Added the "Script controls" setting, off by default. While it is off, the plugin API does not start scripts or serve full logs.
 
@@ -70,7 +67,7 @@
 
 <FILE Name="/boot/config/plugins/&name;/&package;.txz" Run="upgradepkg --install-new --reinstall">
 <URL>&pluginURL;</URL>
-<MD5>11b837aabbdb916edf787cedb90c4395</MD5>
+<MD5>8c2f6b2147a811ef3ec6214c8af8a85a</MD5>
 </FILE>
 
 <FILE Name="/boot/config/plugins/&name;/&name;.cfg">
