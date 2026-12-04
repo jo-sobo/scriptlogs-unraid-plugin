@@ -15,12 +15,15 @@
 ## Screenshots
 
 <p>
-  <img src="scriptlogs_screenshot_idle.png" align="top" alt="Idle script with the last log of its previous background run" width="49%">
+  <img src="scriptlogs_screenshot_idle.png" align="top" alt="Idle script with the last log of its previous background run and the Run and Full log buttons" width="49%">
   <img src="scriptlogs_screenshot_scroll.png" align="top" alt="Many scripts in a scrollable tab bar, one running in the foreground" width="49%">
 </p>
 <p>
-  <img src="scriptlogs_screenshot_slim.png" align="top" alt="Collapsed tile with one status chip per script" width="49%">
+  <img src="scriptlogs_screenshot_run.png" align="top" alt="Confirmation before a script is started in the background from the dashboard" width="49%">
+  <img src="scriptlogs_screenshot_slim.png" align="top" alt="Collapsed tile with one status chip per script and a play control on idle scripts" width="49%">
 </p>
+
+The screenshots show the tile with script controls turned on.
 
 ## Features
 
@@ -32,9 +35,16 @@
 - Optional last log for idle scripts, taken from their last background run.
 - A short notice for scripts running in the foreground, whose live output stays in the User Scripts window.
 - Collapsed tile with one status chip per script.
-- Optional script controls: start the selected script in the background after a confirmation, open its full log in a new browser tab, or start idle scripts from the collapsed tile. Off by default.
 - With many scripts the tab bar scrolls, with its own scrollbar and keyboard navigation.
 - Follows the Unraid theme (black, white, gray, azure).
+
+**Script controls (optional, off by default)**
+
+- **Run** starts the selected script in the background, the same way as "Run In Background" in User Scripts.
+- Every start asks for confirmation first. Run is locked while the script is running.
+- **Full log** opens the whole log of the selected script as plain text in a new browser tab.
+- In the collapsed tile, idle scripts get a play control.
+- Only scripts selected in the settings can be started or opened.
 
 **Log view**
 
@@ -92,6 +102,8 @@ The tile polls a small plugin API at the configured interval. The API reads the 
 - Logs are read from `/tmp/user.scripts/tmpScripts/<script-name>/log.txt`, from the end of the file.
 
 The selected tab stays selected across refreshes.
+
+With script controls on, Run copies the script to `/tmp/user.scripts/tmpScripts/<script-name>/script` and hands it to User Scripts' `backgroundScript.sh`, as the "Run In Background" button does. Each start is written to the syslog. The requests go through Unraid's CSRF check, and the API refuses starts and full logs while the setting is off.
 
 ## Known limitations
 
