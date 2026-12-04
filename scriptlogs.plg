@@ -2,19 +2,26 @@
 <!DOCTYPE PLUGIN [
  <!ENTITY name "scriptlogs">
  <!ENTITY author "jo-sobo">
- <!ENTITY version "2026.12.04">
- <!ENTITY package "scriptlogs-2026.12.04-noarch-1">
- <!ENTITY branch "main">
+ <!ENTITY version "2026.12.04a-dev">
+ <!ENTITY package "scriptlogs-2026.12.04a_dev-noarch-1">
+ <!ENTITY branch "dev">
  <!ENTITY displayName "ScriptLogs">
  <!ENTITY gitURL "https://github.com/jo-sobo/scriptlogs-unraid-plugin">
  <!ENTITY supportURL "https://forums.unraid.net/topic/192397-plugin-scriptlogs">
- <!ENTITY pluginURL "&gitURL;/releases/download/&version;/&package;.txz">
+ <!ENTITY pluginURL "&gitURL;/raw/&branch;/packages/&package;.txz">
  <!ENTITY selfURL "&gitURL;/raw/&branch;/&name;.plg">
 ]>
 
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&selfURL;" min="6.9.0" support="&supportURL;">
 
 <CHANGES>
+### 2026.12.04a-dev
+- Development build from the 'dev' branch. For testing purposes only.
+
+### Unreleased
+- Added optional script controls to the dashboard tile: a Run button that starts the selected script in the background through User Scripts after a confirmation, a play control on idle scripts in the collapsed tile and a Full log button that opens the whole log in a new browser tab.
+- Added the "Script controls" setting, off by default. While it is off, the plugin API does not start scripts or serve full logs.
+
 ### 2026.12.04
 - Redesigned the dashboard tile with square Unraid shapes, status dots on the script tabs, Unraid's monospace log font and matching colours for the black, white, gray and azure themes.
 - Rebuilt the settings page in Unraid's native layout: section title bars, label rows with inline help, a script table and Unraid checkboxes.
@@ -63,7 +70,7 @@
 
 <FILE Name="/boot/config/plugins/&name;/&package;.txz" Run="upgradepkg --install-new --reinstall">
 <URL>&pluginURL;</URL>
-<MD5>8def4070cf44b92265ea37b4c6ca8ebc</MD5>
+<MD5>11b837aabbdb916edf787cedb90c4395</MD5>
 </FILE>
 
 <FILE Name="/boot/config/plugins/&name;/&name;.cfg">
@@ -74,6 +81,7 @@
     SHOW_IDLE_LOGS="0"
     LOG_FONT_SIZE="1rem"
     REMOVE_EMPTY_LOG_LINES="1"
+    SHOW_SCRIPT_CONTROLS="0"
   </INLINE>
 </FILE>
 

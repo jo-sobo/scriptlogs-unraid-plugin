@@ -18,7 +18,18 @@ $scriptlogs_text = [
     'autoScroll' => scriptlogs_t('Auto-scroll'),
     'lastUpdate' => scriptlogs_t('Last Update:'),
     'noScripts' => scriptlogs_t('No scripts selected to display.'),
-    'loadError' => scriptlogs_t('Error loading script states. Check browser console (F12) for details.')
+    'loadError' => scriptlogs_t('Error loading script states. Check browser console (F12) for details.'),
+    'run' => scriptlogs_t('Run'),
+    'runTitle' => scriptlogs_t('Run the selected script in the background'),
+    'runTitleNamed' => scriptlogs_t('Run "%s" in the background'),
+    'fullLog' => scriptlogs_t('Full log'),
+    'fullLogTitle' => scriptlogs_t('Open the full log of the selected script in a new tab'),
+    'confirmTitle' => scriptlogs_t('Run script?'),
+    'confirmText' => scriptlogs_t('"%s" will be started in the background.'),
+    'confirmButton' => scriptlogs_t('Run in background'),
+    'cancelButton' => scriptlogs_t('Cancel'),
+    'runErrorTitle' => scriptlogs_t('Script not started'),
+    'runError' => scriptlogs_t('The script could not be started.')
 ];
 $scriptlogs_text_js = json_encode($scriptlogs_text, scriptlogs_json_options());
 if (!is_string($scriptlogs_text_js)) {
@@ -45,6 +56,24 @@ $settings_title = htmlspecialchars($scriptlogs_text['settings'], ENT_QUOTES, 'UT
 $select_script_text = htmlspecialchars($scriptlogs_text['selectScript'], ENT_QUOTES, 'UTF-8');
 $auto_scroll_text = htmlspecialchars($scriptlogs_text['autoScroll'], ENT_QUOTES, 'UTF-8');
 $last_update_text = htmlspecialchars($scriptlogs_text['lastUpdate'], ENT_QUOTES, 'UTF-8');
+
+$script_controls = scriptlogs_controls_enabled($cfg);
+$script_controls_html = '';
+$scriptlogs_csrf_js = '""';
+if ($script_controls) {
+    $run_text = htmlspecialchars($scriptlogs_text['run'], ENT_QUOTES, 'UTF-8');
+    $run_title = htmlspecialchars($scriptlogs_text['runTitle'], ENT_QUOTES, 'UTF-8');
+    $full_log_text = htmlspecialchars($scriptlogs_text['fullLog'], ENT_QUOTES, 'UTF-8');
+    $full_log_title = htmlspecialchars($scriptlogs_text['fullLogTitle'], ENT_QUOTES, 'UTF-8');
+    $script_controls_html = '<span id="scriptlogs-actions">'
+        . '<button type="button" id="scriptlogs-run" class="scriptlogs-action" title="' . $run_title . '" disabled><i class="fa fa-play" aria-hidden="true"></i>' . $run_text . '</button>'
+        . '<button type="button" id="scriptlogs-fulllog" class="scriptlogs-action" title="' . $full_log_title . '" disabled><i class="fa fa-file-text-o" aria-hidden="true"></i>' . $full_log_text . '</button>'
+        . '</span>';
+    $csrf_json = json_encode((string)($var['csrf_token'] ?? ''), scriptlogs_json_options());
+    if (is_string($csrf_json)) {
+        $scriptlogs_csrf_js = $csrf_json;
+    }
+}
 
 $pluginname = 'scriptlogs';
 
@@ -93,7 +122,10 @@ $mytiles[$pluginname]['column1'] = <<<EOT
                 <pre id="scriptlogs-logs" role="tabpanel">{$select_script_text}</pre>
             </div>
             <div id="scriptlogs-footer">
-                <label><input type="checkbox" id="scriptlogs-autoscroll" checked> {$auto_scroll_text}</label>
+                <span id="scriptlogs-footer-left">
+                    {$script_controls_html}
+                    <label><input type="checkbox" id="scriptlogs-autoscroll" checked> {$auto_scroll_text}</label>
+                </span>
                 <span><span class="scriptlogs-updated-at">{$last_update_text}</span> <span id="scriptlogs-timestamp"></span></span>
             </div>
         </td>
@@ -213,6 +245,25 @@ EOT;
 .scriptlogs-chip.sl-running {
     border-color: var(--scriptlogs-line);
     color: var(--ut-text);
+}
+#db-scriptlogs .scriptlogs-chip-run {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin: -2px -6px -2px 0;
+    font-size: 8px;
+    color: var(--ut-text-alt);
+}
+#db-scriptlogs .scriptlogs-chip-run:hover:not(:disabled),
+#db-scriptlogs .scriptlogs-chip-run:focus-visible {
+    color: var(--ut-accent);
+    background: color-mix(in srgb, var(--ut-accent) 16%, transparent);
+    outline: none;
+}
+#db-scriptlogs .scriptlogs-chip-run:disabled {
+    opacity: 0.35;
+    cursor: default;
 }
 
 /* tab shell: hover scrollbar lane and edge fades */
@@ -404,6 +455,7 @@ EOT;
 /* footer */
 #scriptlogs-footer {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
@@ -427,6 +479,44 @@ EOT;
     margin: 0;
     accent-color: var(--ut-accent);
 }
+#scriptlogs-footer-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+#scriptlogs-actions {
+    display: inline-flex;
+    gap: 6px;
+}
+#db-scriptlogs .scriptlogs-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 8px;
+    border: 1px solid var(--scriptlogs-line);
+    color: var(--ut-text);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+#db-scriptlogs .scriptlogs-action i {
+    font-size: 9px;
+}
+#scriptlogs-run i {
+    color: var(--ut-accent);
+}
+#db-scriptlogs .scriptlogs-action:hover:not(:disabled),
+#db-scriptlogs .scriptlogs-action:focus-visible {
+    border-color: var(--ut-accent);
+    color: var(--ut-accent);
+    outline: none;
+}
+#db-scriptlogs .scriptlogs-action:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
 </style>
 
 <script type="text/javascript">
@@ -436,6 +526,10 @@ EOT;
     var refreshEnabled = <?=json_encode($refresh_enabled)?>;
     var refreshInterval = <?=json_encode($refresh_interval_ms)?>;
     var scriptlogsRequest = null;
+    var scriptlogsControls = <?=json_encode($script_controls)?>;
+    var scriptlogsCsrfToken = <?=$scriptlogs_csrf_js?>;
+    var scriptlogsLaunching = {};
+    var scriptlogsLaunchGraceMs = 15000;
 
     function scriptlogs_text(key, fallback) {
         return scriptlogsText && scriptlogsText[key] ? scriptlogsText[key] : fallback;
@@ -449,8 +543,106 @@ EOT;
             var chip = $('<div>').addClass('scriptlogs-chip').toggleClass('sl-running', isRunning);
             $('<span>').addClass('scriptlogs-orb').appendTo(chip);
             $('<span>').text(script.name).appendTo(chip);
+            if (scriptlogsControls && !isRunning && script.name) {
+                var runTitle = scriptlogs_text('runTitleNamed', 'Run "%s" in the background').replace('%s', script.name);
+                $('<button>')
+                    .attr({ type: 'button', title: runTitle, 'aria-label': runTitle })
+                    .addClass('scriptlogs-chip-run')
+                    .prop('disabled', scriptlogs_is_launching(script.name))
+                    .data('script-name', script.name)
+                    .append($('<i>').addClass('fa fa-play').attr('aria-hidden', 'true'))
+                    .appendTo(chip);
+            }
             chips.append(chip);
         });
+    }
+
+    function scriptlogs_is_launching(scriptName) {
+        var startedAt = scriptlogsLaunching[scriptName];
+        if (!startedAt) return false;
+        if (Date.now() - startedAt > scriptlogsLaunchGraceMs) {
+            delete scriptlogsLaunching[scriptName];
+            return false;
+        }
+        return true;
+    }
+
+    // Run is locked while the selected script runs, and briefly after a start until User Scripts reports it.
+    function scriptlogs_update_actions() {
+        if (!scriptlogsControls) return;
+
+        var tab = $('#scriptlogs-tab-bar').find('.scriptlogs-tab.sl-selected').first();
+        var scriptName = tab.length ? tab.data('script-name') : '';
+        var isRunning = tab.length ? tab.hasClass('sl-running') : false;
+        if (scriptName && isRunning) {
+            delete scriptlogsLaunching[scriptName];
+        }
+
+        $('#scriptlogs-run').prop('disabled', !scriptName || isRunning || scriptlogs_is_launching(scriptName));
+        $('#scriptlogs-fulllog').prop('disabled', !scriptName);
+        $('#scriptlogs-chips').find('.scriptlogs-chip-run').each(function() {
+            $(this).prop('disabled', scriptlogs_is_launching($(this).data('script-name')));
+        });
+    }
+
+    function scriptlogs_show_run_error(message) {
+        var text = message || scriptlogs_text('runError', 'The script could not be started.');
+        if (typeof swal === 'function') {
+            swal({ title: scriptlogs_text('runErrorTitle', 'Script not started'), text: text, type: 'error' });
+        } else {
+            window.alert(text);
+        }
+    }
+
+    function scriptlogs_confirm_run(scriptName) {
+        var text = scriptlogs_text('confirmText', '"%s" will be started in the background.').replace('%s', scriptName);
+        if (typeof swal === 'function') {
+            swal({
+                title: scriptlogs_text('confirmTitle', 'Run script?'),
+                text: text,
+                type: 'warning',
+                html: false,
+                showCancelButton: true,
+                closeOnConfirm: true,
+                confirmButtonText: scriptlogs_text('confirmButton', 'Run in background'),
+                cancelButtonText: scriptlogs_text('cancelButton', 'Cancel')
+            }, function(confirmed) {
+                if (confirmed) scriptlogs_run_script(scriptName);
+            });
+        } else if (window.confirm(scriptlogs_text('confirmTitle', 'Run script?') + '\n\n' + text)) {
+            scriptlogs_run_script(scriptName);
+        }
+    }
+
+    function scriptlogs_run_script(scriptName) {
+        scriptlogsLaunching[scriptName] = Date.now();
+        scriptlogs_update_actions();
+
+        $.ajax({
+            url: '/plugins/scriptlogs/scriptlogs_api.php',
+            method: 'POST',
+            dataType: 'json',
+            timeout: 15000,
+            data: { action: 'run_script', script: scriptName, csrf_token: scriptlogsCsrfToken }
+        }).done(function(result) {
+            if (!result || !result.ok) {
+                delete scriptlogsLaunching[scriptName];
+                scriptlogs_show_run_error(result && result.message);
+            }
+        }).fail(function(jqXHR) {
+            delete scriptlogsLaunching[scriptName];
+            scriptlogs_show_run_error(jqXHR && jqXHR.responseJSON && jqXHR.responseJSON.message);
+        }).always(function() {
+            scriptlogs_update_actions();
+            // at(1) starts the job a moment later, so look again shortly after.
+            setTimeout(scriptlogs_status, 1500);
+            setTimeout(scriptlogs_status, 5000);
+            setTimeout(scriptlogs_update_actions, scriptlogsLaunchGraceMs + 100);
+        });
+    }
+
+    function scriptlogs_selected_name() {
+        return $('#scriptlogs-tab-bar').find('.scriptlogs-tab.sl-selected').first().data('script-name') || '';
     }
 
     function scriptlogs_render_empty_state(message) {
@@ -460,6 +652,7 @@ EOT;
         $('#scriptlogs-timestamp').text(new Date().toLocaleTimeString());
         scriptlogs_sync_tab_scrollbar();
         scriptlogs_update_selected_join();
+        scriptlogs_update_actions();
     }
 
     function scriptlogs_scroll_log_to_bottom(logEl) {
@@ -690,6 +883,7 @@ EOT;
         logDisplay.attr('aria-labelledby', selectedTab.attr('id') || '');
 
         scriptlogs_update_selected_join();
+        scriptlogs_update_actions();
         if (shouldScroll && $('#scriptlogs-autoscroll').is(':checked')) {
             scriptlogs_scroll_log_to_bottom(logBox[0]);
         }
@@ -855,6 +1049,22 @@ EOT;
                 scriptlogs_select_tab($(this), true);
             })
             .on('keydown', '.scriptlogs-tab', scriptlogs_handle_tab_keydown);
+
+        if (scriptlogsControls) {
+            $('#scriptlogs-run').on('click', function() {
+                var scriptName = scriptlogs_selected_name();
+                if (scriptName && !this.disabled) scriptlogs_confirm_run(scriptName);
+            });
+            $('#scriptlogs-fulllog').on('click', function() {
+                var scriptName = scriptlogs_selected_name();
+                if (!scriptName) return;
+                window.open('/plugins/scriptlogs/scriptlogs_api.php?action=get_full_log&script=' + encodeURIComponent(scriptName), '_blank', 'noopener');
+            });
+            $('#scriptlogs-chips').on('click', '.scriptlogs-chip-run', function() {
+                var scriptName = $(this).data('script-name');
+                if (scriptName && !this.disabled) scriptlogs_confirm_run(scriptName);
+            });
+        }
 
         $('#scriptlogs-autoscroll').on('change', function() {
             if ($(this).is(':checked')) {

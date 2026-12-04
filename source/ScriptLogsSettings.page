@@ -82,6 +82,7 @@ if (isset($_POST['#apply'])) {
 
     $show_idle_logs = isset($_POST['SHOW_IDLE_LOGS']) ? '1' : '0';
     $remove_empty_log_lines = isset($_POST['REMOVE_EMPTY_LOG_LINES']) ? '1' : '0';
+    $show_script_controls = isset($_POST['SHOW_SCRIPT_CONTROLS']) ? '1' : '0';
 
     $allowed_font_sizes = scriptlogs_allowed_font_sizes();
     $log_font_size = isset($_POST['LOG_FONT_SIZE']) ? (string)$_POST['LOG_FONT_SIZE'] : $default_cfg['LOG_FONT_SIZE'];
@@ -128,7 +129,8 @@ if (isset($_POST['#apply'])) {
         'ENABLED_SCRIPTS' => scriptlogs_encode_enabled_scripts($selected_scripts),
         'SHOW_IDLE_LOGS' => $show_idle_logs,
         'LOG_FONT_SIZE' => $log_font_size,
-        'REMOVE_EMPTY_LOG_LINES' => $remove_empty_log_lines
+        'REMOVE_EMPTY_LOG_LINES' => $remove_empty_log_lines,
+        'SHOW_SCRIPT_CONTROLS' => $show_script_controls
     ];
 
     if (scriptlogs_write_cfg($cfg_file, $new_cfg)) {
@@ -327,6 +329,18 @@ table.unraid.scriptlogs-script-table {
       </dl>
       <blockquote class="inline_help">
         <p>Seconds between dashboard refreshes.</p>
+      </blockquote>
+      <dl>
+        <dt>Script controls:</dt>
+        <dd>
+          <label class="checkbox">Show Run and Full log controls on the dashboard
+            <input type="checkbox" name="SHOW_SCRIPT_CONTROLS" value="1" <?php echo (($cfg['SHOW_SCRIPT_CONTROLS'] ?? '0') === '1' ? 'checked' : ''); ?>>
+            <span class="checkmark"></span>
+          </label>
+        </dd>
+      </dl>
+      <blockquote class="inline_help">
+        <p>Adds a Run button and a Full log button below the log, and a play control to idle scripts in the collapsed tile. Run starts the selected script in the background through User Scripts after a confirmation. Full log opens the whole background log of the selected script in a new browser tab. Only scripts selected below can be started or opened. While this is off, ScriptLogs does not start scripts or serve full logs.</p>
       </blockquote>
 
       <div class="title scriptlogs-section-title"><span class="left">Log display</span></div>
