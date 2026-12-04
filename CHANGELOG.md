@@ -1,4 +1,4 @@
-### Unreleased
+### 2026.12.04a
 - Added optional script controls to the dashboard tile: a Run button that starts the selected script in the background through User Scripts after a confirmation, a play control on idle scripts in the collapsed tile and a Full log button that opens the whole log in a new browser tab.
 - Added the "Script controls" setting, off by default. While it is off, the plugin API does not start scripts or serve full logs.
 
